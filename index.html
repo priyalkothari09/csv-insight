@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CSV Insight Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">C</div>
+          <div>
+            <h1>CSV Insight</h1>
+            <p>Automatic data profiling and dashboards</p>
+          </div>
+        </div>
+
+        <label class="drop-zone" id="dropZone">
+          <input id="csvFile" type="file" accept=".csv,text/csv" />
+          <span class="upload-icon">+</span>
+          <strong>Upload CSV</strong>
+          <small>Headers are read from the first row.</small>
+        </label>
+
+        <section class="panel compact">
+          <h2>Analysis Rules</h2>
+          <ul class="rule-list">
+            <li>First row is treated as headers.</li>
+            <li>Columns are classified by parse success, uniqueness, and value distribution.</li>
+            <li>Charts are chosen from 40 reusable recipes by data-type fit and completeness.</li>
+            <li>All summary values ignore blanks unless the metric is missingness.</li>
+          </ul>
+        </section>
+
+        <section class="panel compact">
+          <h2>Formulas</h2>
+          <dl class="formula-list">
+            <dt>Mean</dt>
+            <dd>sum(x) / n</dd>
+            <dt>Sample Std Dev</dt>
+            <dd>sqrt(sum((x - mean)^2) / (n - 1))</dd>
+            <dt>Missing %</dt>
+            <dd>missing / rows * 100</dd>
+            <dt>Correlation</dt>
+            <dd>cov(x,y) / (std(x) * std(y))</dd>
+          </dl>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Professional Dashboard Generator</p>
+            <h2 id="datasetTitle">Upload a CSV to start analysis</h2>
+          </div>
+          <div class="actions">
+            <button id="loadSample" type="button">Load Sample</button>
+            <button id="resetApp" type="button" class="secondary">Reset</button>
+          </div>
+        </header>
+
+        <section class="state-card" id="emptyState">
+          <div>
+            <h3>Drop in any CSV file.</h3>
+            <p>
+              The app infers text, common text, numbers, dates, booleans, IDs,
+              currency, percentages, and mixed columns, then auto-populates a
+              chart dashboard from the best-matching visual recipes.
+            </p>
+          </div>
+        </section>
+
+        <section class="summary-grid" id="summaryGrid" hidden></section>
+
+        <section class="section-row" id="profileSection" hidden>
+          <div class="section-heading">
+            <p class="eyebrow">Column Profiling</p>
+            <h3>Detected fields</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Header</th>
+                  <th>Type</th>
+                  <th>Valid</th>
+                  <th>Missing</th>
+                  <th>Unique</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="profileBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section-row" id="chartSection" hidden>
+          <div class="section-heading split">
+            <div>
+              <p class="eyebrow">Auto-selected Visuals</p>
+              <h3 id="chartCount">Dashboard</h3>
+            </div>
+            <select id="chartFilter" aria-label="Filter charts">
+              <option value="all">All chart types</option>
+              <option value="quality">Data quality</option>
+              <option value="distribution">Distribution</option>
+              <option value="comparison">Comparison</option>
+              <option value="relationship">Relationship</option>
+              <option value="time">Time series</option>
+            </select>
+          </div>
+          <div class="chart-grid" id="chartGrid"></div>
+        </section>
+      </section>
+    </main>
+
+    <template id="metricTemplate">
+      <article class="metric-card">
+        <span></span>
+        <strong></strong>
+        <small></small>
+      </article>
+    </template>
+
+    <template id="chartTemplate">
+      <article class="chart-card">
+        <div class="chart-header">
+          <div>
+            <h4></h4>
+            <p></p>
+          </div>
+          <span class="badge"></span>
+        </div>
+        <div class="chart-box">
+          <canvas></canvas>
+        </div>
+        <p class="chart-note"></p>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
